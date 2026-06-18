@@ -31,24 +31,13 @@ const mongoose = require('mongoose');
 const {mongoURl}  = require('./keys');
 
 
-mongoose.connect(mongoURl)
-
-
-mongoose.connection.on("connected", async () => {
-    console.log("Mongoose is connected");
-    
-    // Drop the problematic unique index
-    try {
-        await mongoose.connection.db.collection('users').dropIndex('placedOrders.orderId_1');
-        console.log("✅ Successfully dropped placedOrders.orderId_1 index");
-    } catch (error) {
-        if (error.code === 27) {
-            console.log("ℹ️ Index already dropped or doesn't exist");
-        } else {
-            console.log("Index drop error:", error.message);
-        }
-    }
+mongoose.connect(mongoURl).then(() => {
+    console.log("Connected to MongoDB");
+}).catch((err) => {
+    console.error("Error connecting to MongoDB:", err);
 });
+
+
 
 mongoose.connection.on("error" , () => {
     console.log("Mongoose is not connected");
